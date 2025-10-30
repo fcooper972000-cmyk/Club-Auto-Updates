@@ -1,0 +1,33 @@
+import discord
+from discord.ext import tasks, commands
+from datetime import datetime, timedelta
+
+# Replace this with your channel name
+CHANNEL_NAME = "general-conversation"
+
+# Message to send
+ANNOUNCEMENT = "@everyone don’t forget! Club meetings this week. Monday and Tuesday 5:30pm in Room 134"
+
+# Create bot instance
+intents = discord.Intents.default()
+intents.message_content = True
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+@bot.event
+async def on_ready():
+    print(f"Logged in as {bot.user}")
+    scheduled_announcement.start()
+
+@tasks.loop(hours=24)
+async def scheduled_announcement():
+    """Check every day if it's the right Sunday to post."""
+    now = datetime.now()
+    # Check if it's Sunday and an 'every other' week based on the year
+    if now.weekday() == 6 and (now.isocalendar().week % 2 == 0):
+        channel = discord.utils.get(bot.get_all_channels(), name=CHANNEL_NAME)
+        if channel:
+            await channel.send(ANNOUNCEMENT)
+            print(f"Posted announcement in #{CHANNEL_NAME}")
+
+# Run the bot
+bot.run("YOUR_BOT_TOKEN_HERE")
